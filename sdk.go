@@ -476,9 +476,14 @@ func (l Lease) Valid() bool {
 }
 
 type Run struct {
-	ID                int64             `json:"id"`
-	RunID             string            `json:"run_id"`
-	Trigger           Trigger           `json:"trigger"`
+	ID      int64   `json:"id"`
+	RunID   string  `json:"run_id"`
+	Trigger Trigger `json:"trigger"`
+	// EligibleAt is the instant this attempt became runnable. It is the
+	// scheduled window for the first attempt and next_retry_at for retries or
+	// operator redrives. Consumers use it for per-attempt queue-wait evidence;
+	// ScheduledFor remains the immutable business window identity.
+	EligibleAt        time.Time         `json:"eligible_at"`
 	Lease             Lease             `json:"lease"`
 	Status            string            `json:"status"`
 	DownstreamReceipt DownstreamReceipt `json:"downstream_receipt,omitempty"`
