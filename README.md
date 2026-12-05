@@ -37,7 +37,7 @@ contract function fails closed. Ordinary definition execution remains
 `Binding.TriggerNow`; callers cannot supply `scheduled_for` or a global clock.
 
 Products create plan records through the optional `ScheduledPlanService`
-extension after resolving the current workspace and user. Module and SaaS use
+extension after resolving the current tenant and user. Module and SaaS use
 the same DTO; the SaaS transport binds Runtime identity to its machine
 credential, while the plan command carries only the already-resolved product
 owner. A conversation reference is an association, not access authority.
@@ -49,7 +49,7 @@ projection or dispatches work. Live and missing plans both return
 product must authorize the current reader and compare the saved receipt's plan
 ID and revision. Remote bindings require `scheduled_plan_deletion_read_v1` and
 use `GET /v1/applications/{runtime}/plans/{id}/deletion-receipt` with the same
-workspace/user/product owner query as plan get. Unsupported implementations
+tenant/user/product owner query as plan get. Unsupported implementations
 return `ErrScheduledPlanDeletionReadUnsupported`; absence of a plan is never
 proof that a supplied deletion receipt is valid.
 The SaaS reader uses an application already initialized by host startup or the

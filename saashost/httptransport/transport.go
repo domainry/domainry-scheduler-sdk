@@ -123,7 +123,7 @@ func (t *Transport) DeleteScheduledPlan(ctx context.Context, app schedulersdk.Ap
 
 func scheduledPlanOwnerQuery(owner schedulersdk.ScheduledPlanOwner) url.Values {
 	query := url.Values{}
-	query.Set("workspace_id", owner.WorkspaceID)
+	query.Set("tenant_id", owner.TenantID)
 	query.Set("user_id", owner.UserID)
 	query.Set("product_key", owner.ProductKey)
 	return query

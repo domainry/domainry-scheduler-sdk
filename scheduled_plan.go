@@ -37,18 +37,18 @@ var (
 // is bound by the Scheduler Binding and is deliberately absent from caller
 // input so one credential or URL field cannot select another application.
 type ScheduledPlanOwner struct {
-	WorkspaceID string `json:"workspace_id"`
-	UserID      string `json:"user_id"`
-	ProductKey  string `json:"product_key"`
+	TenantID   string `json:"tenant_id"`
+	UserID     string `json:"user_id"`
+	ProductKey string `json:"product_key"`
 }
 
 func (o ScheduledPlanOwner) Validate() error {
-	workspaceID, userID, productKey := strings.TrimSpace(o.WorkspaceID), strings.TrimSpace(o.UserID), strings.TrimSpace(o.ProductKey)
-	if workspaceID == "" || userID == "" || productKey == "" {
-		return fmt.Errorf("%w: workspace, user, and product owner are required", ErrScheduledPlanInvalid)
+	tenantID, userID, productKey := strings.TrimSpace(o.TenantID), strings.TrimSpace(o.UserID), strings.TrimSpace(o.ProductKey)
+	if tenantID == "" || userID == "" || productKey == "" {
+		return fmt.Errorf("%w: tenant, user, and product owner are required", ErrScheduledPlanInvalid)
 	}
-	if len(workspaceID) > 191 || len(userID) > 191 || len(productKey) > 191 {
-		return fmt.Errorf("%w: workspace, user, and product owner must not exceed 191 bytes", ErrScheduledPlanInvalid)
+	if len(tenantID) > 191 || len(userID) > 191 || len(productKey) > 191 {
+		return fmt.Errorf("%w: tenant, user, and product owner must not exceed 191 bytes", ErrScheduledPlanInvalid)
 	}
 	return nil
 }

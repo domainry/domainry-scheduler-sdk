@@ -92,7 +92,7 @@ func TestScheduledPlanCreateValidatesDurableExecutionPolicy(t *testing.T) {
 func validScheduledPlanCreate() schedulersdk.ScheduledPlanCreate {
 	return schedulersdk.ScheduledPlanCreate{
 		ClientID: "weekly-plan", Name: "整理本周待办",
-		Owner:    schedulersdk.ScheduledPlanOwner{WorkspaceID: "workspace-a", UserID: "user-a", ProductKey: "agent"},
+		Owner:    schedulersdk.ScheduledPlanOwner{TenantID: "tenant-a", UserID: "user-a", ProductKey: "agent"},
 		Timezone: "Asia/Shanghai",
 		Trigger:  schedulersdk.ScheduledPlanTrigger{Type: schedulersdk.ScheduledPlanTriggerRecurring, Schedule: &schedulersdk.Schedule{Type: "weekly_at", TimeOfDay: "09:00", DayOfWeek: "monday", Timezone: "Asia/Shanghai"}},
 		Input:    json.RawMessage(`{"goal":"整理未完成待办"}`), AllowedActions: []string{"todo.list", "artifact.create"},

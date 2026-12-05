@@ -69,7 +69,7 @@ func TestTransportBindsCredentialAndDefinitionPublicationToOneRuntime(t *testing
 	mux.HandleFunc("GET /v1/applications/runtime-a/plans/plan-a", func(response http.ResponseWriter, request *http.Request) {
 		applicationCalls++
 		assertPrivateRequest(t, request)
-		if request.URL.Query().Get("workspace_id") != "workspace-a" || request.URL.Query().Get("user_id") != "user-a" || request.URL.Query().Get("product_key") != "agent" {
+		if request.URL.Query().Get("tenant_id") != "tenant-a" || request.URL.Query().Get("user_id") != "user-a" || request.URL.Query().Get("product_key") != "agent" {
 			t.Fatalf("plan owner query=%s", request.URL.RawQuery)
 		}
 		_ = json.NewEncoder(response).Encode(saved)
@@ -79,7 +79,7 @@ func TestTransportBindsCredentialAndDefinitionPublicationToOneRuntime(t *testing
 	if err != nil {
 		t.Fatal(err)
 	}
-	owner := schedulersdk.ScheduledPlanOwner{WorkspaceID: "workspace-a", UserID: "user-a", ProductKey: "agent"}
+	owner := schedulersdk.ScheduledPlanOwner{TenantID: "tenant-a", UserID: "user-a", ProductKey: "agent"}
 	at := time.Date(2026, 9, 18, 1, 0, 0, 0, time.UTC)
 	receipt, err := transport.CreateScheduledPlan(t.Context(), schedulersdk.ApplicationRef{RuntimeID: "runtime-a"}, schedulersdk.ScheduledPlanCreate{ClientID: "plan-a", Name: "Friday", Owner: owner, Timezone: "Asia/Shanghai", Trigger: schedulersdk.ScheduledPlanTrigger{Type: "once", At: &at}, Input: json.RawMessage(`{}`), Target: schedulersdk.TargetRef{Type: "runtime_operation", Owner: "agent", Operation: "conversation_task_start"}})
 	if err != nil || receipt.Plan.PlanID != "plan-a" {
