@@ -8,7 +8,7 @@ import (
 	actioncontract "github.com/domainry/domainry-foundation/action"
 )
 
-const SchedulerHTTPAdapterContractVersion = "domainry-scheduler-http-adapter-v1"
+const SchedulerHTTPAdapterContractVersion = "domainry-scheduler-http-adapter-v2"
 
 var ErrSchedulerHTTPAuthorizationBoundaryRequired = errors.New("Scheduler HTTP routes require a trusted human principal and Action authorization boundary")
 
@@ -46,6 +46,13 @@ const (
 	ActionSchedulerRunsCancel            = "scheduler.runs.cancel"
 	ActionSchedulerDeadLettersResolve    = "scheduler.dead_letters.resolve"
 	ActionSchedulerDeadLettersRequeue    = "scheduler.dead_letters.requeue"
+	ActionSchedulerPlansList             = "scheduler.plans.list"
+	ActionSchedulerPlansGet              = "scheduler.plans.get"
+	ActionSchedulerPlansCreate           = "scheduler.plans.create"
+	ActionSchedulerPlansUpdate           = "scheduler.plans.update"
+	ActionSchedulerPlansPause            = "scheduler.plans.pause"
+	ActionSchedulerPlansResume           = "scheduler.plans.resume"
+	ActionSchedulerPlansDelete           = "scheduler.plans.delete"
 	CapabilitySchedulerAuthoring         = "scheduler.authoring"
 	CapabilitySchedulerOperations        = "scheduler.operations"
 )
@@ -105,6 +112,13 @@ func SchedulerAuthorizationActions() ([]actioncontract.ActionDefinition, error) 
 		schedulerRoute(ActionSchedulerDefinitionsValidate, CapabilitySchedulerAuthoring, "Scheduler authoring", "POST /scheduler/definitions/validate", actioncontract.EffectRead, "not_applicable", "scheduler_definition_validation"),
 		schedulerRoute(ActionSchedulerSchedulesPreview, CapabilitySchedulerAuthoring, "Scheduler authoring", "POST /scheduler/schedules/preview", actioncontract.EffectRead, "not_applicable", "scheduler_schedule_preview"),
 		schedulerRoute(ActionSchedulerDefinitionsSimulate, CapabilitySchedulerAuthoring, "Scheduler authoring", "POST /scheduler/definitions/{definitionID}/simulate", actioncontract.EffectRead, "not_applicable", "scheduler_definition_simulation"),
+		schedulerRoute(ActionSchedulerPlansList, CapabilitySchedulerAuthoring, "Scheduler authoring", "GET /scheduler/plans", actioncontract.EffectRead, "not_applicable", "scheduler_plan_read"),
+		schedulerRoute(ActionSchedulerPlansGet, CapabilitySchedulerAuthoring, "Scheduler authoring", "GET /scheduler/plans/{planID}", actioncontract.EffectRead, "not_applicable", "scheduler_plan_read"),
+		schedulerRoute(ActionSchedulerPlansCreate, CapabilitySchedulerAuthoring, "Scheduler authoring", "POST /scheduler/plans", actioncontract.EffectWrite, "caller_key_required", "scheduler_plan_command", actioncontract.ApprovalReason),
+		schedulerRoute(ActionSchedulerPlansUpdate, CapabilitySchedulerAuthoring, "Scheduler authoring", "PUT /scheduler/plans/{planID}", actioncontract.EffectWrite, "caller_key_required", "scheduler_plan_command", actioncontract.ApprovalReason),
+		schedulerRoute(ActionSchedulerPlansPause, CapabilitySchedulerAuthoring, "Scheduler authoring", "POST /scheduler/plans/{planID}/pause", actioncontract.EffectWrite, "caller_key_required", "scheduler_plan_command", actioncontract.ApprovalReason),
+		schedulerRoute(ActionSchedulerPlansResume, CapabilitySchedulerAuthoring, "Scheduler authoring", "POST /scheduler/plans/{planID}/resume", actioncontract.EffectWrite, "caller_key_required", "scheduler_plan_command", actioncontract.ApprovalReason),
+		schedulerRoute(ActionSchedulerPlansDelete, CapabilitySchedulerAuthoring, "Scheduler authoring", "DELETE /scheduler/plans/{planID}", actioncontract.EffectWrite, "caller_key_required", "scheduler_plan_command", actioncontract.ApprovalReason, actioncontract.ApprovalConfirmation),
 		schedulerRoute(ActionSchedulerStateGet, CapabilitySchedulerOperations, "Scheduler operations", "GET /scheduler/state", actioncontract.EffectRead, "not_applicable", "scheduler_operations_read"),
 		schedulerRoute(ActionSchedulerDefinitionsRun, CapabilitySchedulerOperations, "Scheduler operations", "POST /scheduler/definitions/{definitionID}/run", actioncontract.EffectWrite, "caller_key_required", "scheduler_owner_command", actioncontract.ApprovalReason),
 		schedulerRoute(ActionSchedulerDefinitionsReschedule, CapabilitySchedulerOperations, "Scheduler operations", "POST /scheduler/definitions/{definitionID}/reschedule", actioncontract.EffectWrite, "caller_key_required", "scheduler_owner_command", actioncontract.ApprovalReason),
@@ -163,19 +177,21 @@ func schedulerPermissionText(capabilityKey, resourceKey, operationKey string) ac
 	resourceEnglish := map[string]string{
 		"scheduler.definitions": "Scheduler definitions", "scheduler.authoring_contract": "Authoring contract",
 		"scheduler.schedules": "Schedules", "scheduler.state": "Scheduler state", "scheduler.runs": "Scheduler runs",
-		"scheduler.dead_letters": "Failed jobs",
+		"scheduler.dead_letters": "Failed jobs", "scheduler.plans": "Automation plans",
 	}[resourceKey]
 	resourceChinese := map[string]string{
 		"scheduler.definitions": "调度定义", "scheduler.authoring_contract": "配置契约",
 		"scheduler.schedules": "调度计划", "scheduler.state": "调度状态", "scheduler.runs": "执行记录",
-		"scheduler.dead_letters": "失败任务",
+		"scheduler.dead_letters": "失败任务", "scheduler.plans": "自动化计划",
 	}[resourceKey]
 	operationEnglish := map[string]string{
 		"list": "List", "get": "View", "validate": "Validate", "preview": "Preview", "simulate": "Simulate",
+		"create": "Create", "update": "Update", "pause": "Pause", "resume": "Resume", "delete": "Delete",
 		"run": "Run now", "reschedule": "Reschedule", "retry": "Retry", "cancel": "Cancel", "resolve": "Resolve", "requeue": "Requeue",
 	}[operationKey]
 	operationChinese := map[string]string{
 		"list": "查看列表", "get": "查看", "validate": "校验", "preview": "预览", "simulate": "模拟",
+		"create": "创建", "update": "更新", "pause": "暂停", "resume": "恢复", "delete": "删除",
 		"run": "立即运行", "reschedule": "重新排期", "retry": "重试", "cancel": "取消", "resolve": "标记已处理", "requeue": "重新入队",
 	}[operationKey]
 	return actioncontract.PermissionLocalizedText{
