@@ -18,7 +18,7 @@ func TestSchedulerHTTPAdapterOwnsEveryExternalRuntimeFacadeRoute(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if contract.Owner != "scheduler" || contract.ContractVersion != SchedulerHTTPAdapterContractVersion || len(contract.Routes) != 13 {
+	if contract.Owner != "scheduler" || contract.ContractVersion != SchedulerHTTPAdapterContractVersion || len(contract.Routes) != 20 {
 		t.Fatalf("Scheduler HTTP contract=%+v", contract)
 	}
 	seen := map[string]bool{}
@@ -57,7 +57,7 @@ func TestSchedulerGovernedCommandsDeclareExecutablePrerequisites(t *testing.T) {
 		}
 		confirmation := hasApprovalPolicy(action, actioncontract.ApprovalConfirmation)
 		switch action.Key {
-		case ActionSchedulerRunsCancel, ActionSchedulerDeadLettersResolve, ActionSchedulerDeadLettersRequeue:
+		case ActionSchedulerPlansDelete, ActionSchedulerRunsCancel, ActionSchedulerDeadLettersResolve, ActionSchedulerDeadLettersRequeue:
 			if !confirmation {
 				t.Fatalf("Action %s must require confirmation", action.Key)
 			}
